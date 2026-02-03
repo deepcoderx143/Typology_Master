@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Privacy Policy | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+
+        /* --- NAVBAR --- */
+        .global-navbar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px;
+            position: fixed; top: 0; left: 0; width: 100%;
+            z-index: 1000;
+        }
+        .nav-brand { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+        .nav-item:hover { color: var(--brand-primary); }
+
+        /* --- CONTENT --- */
+        .policy-container {
+            max-width: 800px; margin: 120px auto 60px;
+            padding: 40px; background: var(--white);
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        h1 { font-size: 2.5rem; color: var(--brand-dark); margin-bottom: 10px; font-weight: 800; }
+        .last-updated { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 40px; display: block; }
+
+        h2 { color: var(--brand-primary); margin-top: 30px; font-size: 1.2rem; }
+        p { line-height: 1.8; color: var(--text-muted); margin-bottom: 20px; font-size: 0.95rem; }
+        
+        ul { margin-bottom: 20px; padding-left: 20px; }
+        li { color: var(--text-muted); margin-bottom: 10px; line-height: 1.6; }
+
+        .highlight-box {
+            background: rgba(68, 119, 147, 0.1); border-left: 4px solid var(--brand-primary);
+            padding: 20px; border-radius: 0 10px 10px 0; margin: 30px 0;
+        }
+
+        /* --- FOOTER --- */
+        footer { background: var(--text-main); color: white; padding: 40px; text-align: center; margin-top: auto; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .global-navbar { padding: 0 20px; }
+            .policy-container { margin: 100px 20px 60px; padding: 25px; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item">Workstation</a>
+        </div>
+    </nav>
+
+    <div class="policy-container">
+        <h1>Privacy Policy</h1>
+        <span class="last-updated">Last Updated: February 4, 2026</span>
+
+        <p>At Typology, we believe that your typing data is personal. This Privacy Policy outlines how we handle your information. In short: <strong>We don't see it.</strong></p>
+
+        <div class="highlight-box">
+            <strong>Key Point:</strong> Typology operates as a client-side application. All your statistics, history, and profile settings are stored locally on your device using <code>localStorage</code>.
+        </div>
+
+        <h2>1. Data Collection</h2>
+        <p>We do not collect, transmit, or store any personal data on external servers. The following data is stored exclusively in your browser's memory:</p>
+        <ul>
+            <li>Your chosen Display Name and Bio.</li>
+            <li>Your Profile Picture (stored as Base64 text).</li>
+            <li>Typing test history (WPM, Accuracy, Date).</li>
+            <li>Application preferences (Theme, Sound, Font).</li>
+        </ul>
+
+        <h2>2. Data Usage</h2>
+        <p>The data stored is used solely for the purpose of displaying your progress, generating certificates, and maintaining your settings across sessions on the same device.</p>
+
+        <h2>3. Data Persistence & Deletion</h2>
+        <p>Since data is stored locally:</p>
+        <ul>
+            <li><strong>Clearing Cache:</strong> Clearing your browser's cache or local storage will permanently delete your Typology account and history.</li>
+            <li><strong>Different Devices:</strong> Your progress does not sync between different devices (e.g., your phone and laptop have separate stats).</li>
+        </ul>
+
+        <h2>4. Contact Us</h2>
+        <p>If you have any questions about how this application works, please contact the developer via the <a href="about.html" style="color:var(--brand-primary); font-weight:700;">About Page</a>.</p>
+    </div>
+
+    <footer>
+        <p style="opacity:0.6; font-size:0.85rem;">&copy; 2026 Typology Inc. Secure & Private.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Certification | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=Cinzel:wght@400;700&family=Great+Vibes&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. LUXURY VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            
+            --white: #ffffff;
+            --surface: #f1f5f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --gold: #d4af37;
+            
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow-card: 0 20px 50px -10px rgba(68, 119, 147, 0.2);
+            --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- 2. GLOBAL NAVBAR (Consistent) --- */
+        .global-navbar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px;
+            position: fixed; top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+        .global-navbar.scrolled { box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+
+        .nav-brand { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; transition: 0.2s; position: relative; }
+        .nav-item:hover, .nav-item.active { color: var(--brand-primary); }
+        .nav-item.active::after { content: ''; position: absolute; bottom: -24px; left: 0; width: 100%; height: 3px; background: var(--brand-primary); border-radius: 3px 3px 0 0; }
+
+        .btn-auth {
+            padding: 8px 20px; border-radius: 50px; border: 1px solid rgba(68,119,147,0.2);
+            background: transparent; color: var(--brand-primary); font-weight: 700; font-size: 0.9rem;
+            cursor: pointer; transition: 0.3s; text-decoration: none;
+        }
+        .user-pill { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--brand-primary); font-size: 0.9rem; cursor: pointer; }
+        .avatar { width: 35px; height: 35px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+
+        /* --- 3. PAGE CONTENT --- */
+        .page-content {
+            padding-top: 130px; padding-bottom: 60px;
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; width: 100%;
+        }
+
+        .hero-section { text-align: center; margin-bottom: 40px; padding: 0 20px; }
+        .hero-badge { background: rgba(68, 119, 147, 0.1); color: var(--brand-primary); padding: 6px 16px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 15px; }
+        .hero-title { font-size: 2.2rem; font-weight: 800; color: var(--brand-dark); margin: 0 0 10px; }
+        .hero-desc { color: var(--text-muted); max-width: 500px; margin: 0 auto; font-size: 0.95rem; line-height: 1.6; }
+
+        /* --- 4. CERTIFICATE CONTAINER --- */
+        .cert-wrapper {
+            perspective: 1500px; margin-bottom: 40px;
+            width: 100%; display: flex; justify-content: center;
+            padding: 0 20px;
+            animation: fadeUp 0.8s ease-out 0.2s backwards;
+        }
+
+        .cert-container {
+            width: 100%; max-width: 800px;
+            background: #fff;
+            position: relative;
+            box-shadow: var(--shadow-card);
+            border: 15px solid #fff;
+            outline: 4px double var(--brand-primary);
+            padding: 40px;
+            text-align: center;
+            background-image: radial-gradient(circle at center, #fff 0%, #f8f9fa 100%);
+            /* FIXED: Auto height for content */
+            height: auto; 
+            min-height: 500px;
+            transition: transform 0.5s ease;
+        }
+
+        .cert-container:hover { transform: rotateX(2deg) rotateY(2deg); }
+
+        /* Decorative Corners */
+        .corner-decor { position: absolute; width: 60px; height: 60px; border: 2px solid var(--gold); z-index: 1; }
+        .top-left { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+        .top-right { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+        .bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+        .bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+        .cert-header { margin-bottom: 20px; }
+        .cert-brand { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--brand-dark); font-weight: 700; letter-spacing: 2px; }
+        .cert-subtitle { font-family: 'Manrope', sans-serif; font-size: 0.8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 3px; font-weight: 700; margin-top: 5px; }
+
+        .cert-body { padding: 10px 0; }
+        .cert-text { font-size: 1rem; color: var(--text-muted); font-style: italic; margin-bottom: 15px; }
+        
+        .cert-name {
+            font-family: 'Cinzel', serif; font-size: 2.5rem; color: var(--brand-primary);
+            border-bottom: 1px solid #ddd; display: inline-block; padding: 0 20px 5px;
+            margin-bottom: 20px; width: 100%; max-width: 500px; word-wrap: break-word;
+        }
+
+        .cert-stats { display: flex; justify-content: center; gap: 30px; margin-top: 20px; flex-wrap: wrap; }
+        .c-stat-box { text-align: center; min-width: 80px; }
+        .c-val { font-size: 1.5rem; font-weight: 800; color: var(--brand-dark); }
+        .c-lbl { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .cert-footer {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-top: 40px; padding: 0 20px; gap: 20px;
+        }
+        
+        .signature { font-family: 'Great Vibes', cursive; font-size: 1.8rem; color: var(--text-main); border-top: 1px solid #ccc; padding-top: 5px; min-width: 120px; }
+        .seal { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; color: var(--gold); font-weight: 800; font-family: 'Cinzel', serif; font-size: 0.7rem; text-align: center; transform: rotate(-15deg); box-shadow: inset 0 0 15px rgba(212, 175, 55, 0.2); }
+
+        /* --- 5. CONTROLS --- */
+        .controls-panel {
+            background: var(--white); padding: 15px; border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); display: flex; gap: 15px;
+            flex-wrap: wrap; justify-content: center; width: 90%; max-width: 400px;
+            animation: fadeUp 0.8s ease-out 0.4s backwards;
+        }
+
+        .btn {
+            padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            transition: 0.2s; border: none; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; flex: 1; justify-content: center;
+        }
+        .btn-download { background: var(--brand-primary); color: white; white-space: nowrap; }
+        .btn-share { background: var(--surface); color: var(--text-main); }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--text-main); color: white; padding: 30px; text-align: center; margin-top: auto; font-size: 0.85rem;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- MOBILE TWEAKS (Crucial for Stacking) --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .global-navbar { padding: 0 20px; height: 60px; }
+            
+            .cert-container { padding: 25px 15px; border-width: 8px; }
+            .cert-brand { font-size: 1.5rem; }
+            .cert-name { font-size: 1.8rem; }
+            
+            /* Vertical Stacking for Footer */
+            .cert-footer { flex-direction: column; align-items: center; text-align: center; gap: 25px; margin-top: 30px; }
+            
+            .controls-panel { width: 100%; }
+        }
+
+        /* Print Styles */
+        @media print {
+            .global-navbar, .hero-section, .controls-panel, footer { display: none !important; }
+            body { background: white; -webkit-print-color-adjust: exact; }
+            .cert-container { box-shadow: none; border: 5px solid white; outline: 2px solid #447793; width: 100%; max-width: none; transform: none; margin: 0; }
+            .page-content { padding: 0; }
+            .cert-wrapper { margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar" id="navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item">Workstation</a>
+            <a href="games.html" class="nav-item">Arcade</a>
+            <a href="lessons.html" class="nav-item">Lessons</a>
+            <a href="certificate.html" class="nav-item active">Certificate</a>
+             <a href="achievements.html" class="nav-item">Achievements</a>
+        </div>
+        <div id="auth-section">
+            <a href="login.html" class="btn-auth">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        
+        <div class="hero-section">
+            <div class="hero-badge">Official</div>
+            <h1 class="hero-title">Your Achievement</h1>
+            <p class="hero-desc">Verify your typing speed with our industry-standard certification.</p>
+        </div>
+
+        <div class="cert-wrapper">
+            <div class="cert-container" id="certificate">
+                <div class="corner-decor top-left"></div>
+                <div class="corner-decor top-right"></div>
+                <div class="corner-decor bottom-left"></div>
+                <div class="corner-decor bottom-right"></div>
+
+                <div class="cert-header">
+                    <div class="cert-brand"><i class="fa-solid fa-feather-pointed"></i> Typology.</div>
+                    <div class="cert-subtitle">Certificate of Achievement</div>
+                </div>
+
+                <div class="cert-body">
+                    <p class="cert-text">This is to certify that</p>
+                    <div class="cert-name" id="user-name">Guest User</div>
+                    <p class="cert-text" style="margin-top:15px;">Has successfully completed the typing proficiency test with the following results:</p>
+                    
+                    <div class="cert-stats">
+                        <div class="c-stat-box">
+                            <div class="c-val">60 WPM</div>
+                            <div class="c-lbl">Speed</div>
+                        </div>
+                        <div class="c-stat-box">
+                            <div class="c-val">98%</div>
+                            <div class="c-lbl">Accuracy</div>
+                        </div>
+                        <div class="c-stat-box">
+                            <div class="c-val">Hard</div>
+                            <div class="c-lbl">Level</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cert-footer">
+                    <div>
+                        <div id="cert-date" style="font-weight:700; color:var(--text-muted); margin-bottom:5px;">2026-02-04</div>
+                        <div style="border-top:1px solid #ccc; width:100px; margin:0 auto;"></div>
+                        <div style="font-size:0.65rem; color:#aaa; margin-top:5px;">DATE</div>
+                    </div>
+                    
+                    <div class="seal">
+                        OFFICIAL<br>VERIFIED<br>SEAL
+                    </div>
+
+                    <div>
+                        <div class="signature">Typology Inc.</div>
+                        <div style="font-size:0.65rem; color:#aaa; margin-top:5px;">AUTHORIZED SIGNATURE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-panel">
+            <button class="btn btn-share" onclick="alert('Copied to clipboard!')">
+                <i class="fa-solid fa-share-nodes"></i> Share
+            </button>
+            <button class="btn btn-download" onclick="downloadCert()">
+                <i class="fa-solid fa-download"></i> PDF
+            </button>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Typology Inc. Certified.</p>
+    </footer>
+
+    <script>
+        // Navbar Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // --- AUTH & DATA LOGIC ---
+        window.onload = function() {
+            const authSection = document.getElementById('auth-section');
+            const savedUser = JSON.parse(localStorage.getItem('typology_user'));
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+            const nameEl = document.getElementById('user-name');
+            const dateEl = document.getElementById('cert-date');
+
+            // 1. Set Date
+            const today = new Date();
+            dateEl.innerText = today.toISOString().split('T')[0];
+
+            // 2. Handle Auth State
+            if (isLoggedIn && savedUser) {
+                // Update Navbar
+                let avatarContent = '';
+                if(savedUser.photo) {
+                    avatarContent = `<div class="avatar" style="background-image:url('${savedUser.photo}')"></div>`;
+                } else {
+                    const initial = savedUser.name ? savedUser.name.charAt(0).toUpperCase() : 'U';
+                    avatarContent = `<div class="avatar">${initial}</div>`;
+                }
+                
+                authSection.innerHTML = `
+                    <div class="user-pill" onclick="window.location.href='profile.html'">
+                        <span>${savedUser.name.split(' ')[0]}</span>
+                        ${avatarContent}
+                    </div>
+                `;
+
+                // Update Certificate Name
+                nameEl.innerText = savedUser.name;
+            } else {
+                authSection.innerHTML = `<a href="login.html" class="btn-auth">Sign In</a>`;
+                nameEl.innerText = "Guest User";
+            }
+        }
+
+        // --- DOWNLOAD LOGIC ---
+        function downloadCert() {
+            const btn = document.querySelector('.btn-download');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            setTimeout(() => {
+                window.print();
+                btn.innerHTML = original;
+            }, 500);
+        }
+    </script>
+</body>
+</html>

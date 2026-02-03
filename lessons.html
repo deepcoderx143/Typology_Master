@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Academy | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. LUXURY VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            
+            --white: #ffffff;
+            --surface: #f1f5f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --glass: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --shadow-soft: 0 10px 30px -5px rgba(68, 119, 147, 0.1);
+            --shadow-glow: 0 0 20px rgba(68, 119, 147, 0.15);
+            
+            --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- 2. GLOBAL NAVBAR (Fixed) --- */
+        .global-navbar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px;
+            position: fixed; top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+        .global-navbar.scrolled { box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+
+        .nav-brand { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; transition: 0.2s; position: relative; }
+        .nav-item:hover, .nav-item.active { color: var(--brand-primary); }
+        .nav-item.active::after { content: ''; position: absolute; bottom: -24px; left: 0; width: 100%; height: 3px; background: var(--brand-primary); border-radius: 3px 3px 0 0; }
+
+        .btn-auth {
+            padding: 8px 20px; border-radius: 50px; border: 1px solid rgba(68,119,147,0.2);
+            background: transparent; color: var(--brand-primary); font-weight: 700; font-size: 0.9rem;
+            cursor: pointer; transition: 0.3s; text-decoration: none;
+        }
+        .user-pill { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--brand-primary); font-size: 0.9rem; cursor: pointer; }
+        .avatar { width: 35px; height: 35px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+
+        /* --- 3. PAGE HEADER --- */
+        .page-header {
+            padding-top: 120px; padding-bottom: 40px;
+            text-align: center; position: relative;
+            padding-left: 20px; padding-right: 20px;
+        }
+
+        .bg-glow-orb {
+            position: absolute; width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            top: -200px; left: 50%; transform: translateX(-50%);
+            z-index: -1; pointer-events: none; opacity: 0.6;
+        }
+
+        .header-tag {
+            background: var(--white); color: var(--brand-primary);
+            padding: 6px 16px; border-radius: 30px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+            display: inline-block; margin-bottom: 15px; box-shadow: var(--shadow-soft);
+        }
+
+        .header-title { font-size: 2.5rem; font-weight: 800; color: var(--brand-dark); margin: 0 0 10px; letter-spacing: -1px; line-height: 1.1; }
+        .header-subtitle { color: var(--text-muted); max-width: 600px; margin: 0 auto; font-size: 1rem; line-height: 1.6; }
+
+        /* --- 4. CURRICULUM GRID (FIXED FOR MOBILE) --- */
+        .curriculum-grid {
+            max-width: 1100px; margin: 0 auto; padding: 0 40px 100px;
+            display: grid;
+            /* FIXED: Use minmax(280px) instead of 320px to fit smaller screens */
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .lesson-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            transition: 0.3s var(--ease-out);
+            cursor: pointer;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .lesson-card:hover { transform: translateY(-5px); background: var(--white); border-color: var(--brand-primary); }
+
+        /* Active Lesson */
+        .lesson-card.active { background: var(--white); border: 2px solid var(--brand-primary); box-shadow: var(--shadow-glow); }
+        .lesson-card.active::before {
+            content: 'Current'; position: absolute; top: 15px; right: 15px;
+            background: var(--brand-primary); color: white;
+            font-size: 0.65rem; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+        }
+
+        /* Locked Lesson */
+        .lesson-card.locked { opacity: 0.75; background: rgba(255, 255, 255, 0.5); }
+        .lesson-card.locked:hover { transform: none; cursor: not-allowed; }
+
+        /* Icon */
+        .icon-circle {
+            width: 50px; height: 50px; border-radius: 14px;
+            background: linear-gradient(135deg, #f1f5f8 0%, #e2e8f0 100%);
+            color: var(--brand-primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-bottom: 20px;
+        }
+        .lesson-card.active .icon-circle { background: var(--brand-primary); color: white; }
+
+        /* Content */
+        .l-title { font-size: 1.2rem; font-weight: 800; color: var(--brand-dark); margin-bottom: 5px; }
+        .l-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 25px; flex-grow: 1; }
+
+        /* Footer */
+        .l-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 15px; }
+
+        /* Progress Bar */
+        .progress-wrapper { width: 100%; }
+        .progress-labels { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--brand-primary); margin-bottom: 6px; }
+        .p-track { width: 100%; height: 5px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+        .p-fill { height: 100%; background: var(--brand-primary); border-radius: 10px; width: 0%; }
+
+        .locked-footer { color: var(--text-muted); font-size: 0.8rem; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+
+        /* --- FOOTER --- */
+        footer { background: var(--text-main); color: white; padding: 40px; text-align: center; margin-top: auto; }
+
+        /* --- MOBILE MEDIA QUERY (Crucial Fix) --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .global-navbar { padding: 0 20px; height: 60px; }
+            
+            .header-title { font-size: 2rem; }
+            
+            /* Force 1 Column on Mobile */
+            .curriculum-grid { 
+                grid-template-columns: 1fr; 
+                padding: 0 20px 60px; 
+                gap: 20px;
+            }
+            
+            .lesson-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar" id="navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item">Workstation</a>
+            <a href="games.html" class="nav-item">Arcade</a>
+            <a href="lessons.html" class="nav-item active">Lessons</a>
+            <a href="certificate.html" class="nav-item">Certificate</a>
+        </div>
+        <div id="auth-section">
+            <a href="login.html" class="btn-auth">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="bg-glow-orb"></div>
+        <div class="header-tag">Academy</div>
+        <h1 class="header-title">The Path to Mastery</h1>
+        <p class="header-subtitle">A structured curriculum designed to build muscle memory from the ground up.</p>
+    </div>
+
+    <div class="curriculum-grid">
+
+        <div class="lesson-card active" onclick="startLesson('easy')">
+            <div class="icon-circle"><i class="fa-solid fa-keyboard"></i></div>
+            <div class="l-title">Home Row Basics</div>
+            <div class="l-desc">Master the foundation keys (A, S, D, F, J, K, L). The starting point for all touch typing.</div>
+            <div class="l-footer">
+                <div class="progress-wrapper">
+                    <div class="progress-labels"><span>Progress</span><span>45%</span></div>
+                    <div class="p-track"><div class="p-fill" style="width: 45%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lesson-card" onclick="startLesson('normal')">
+            <div class="icon-circle"><i class="fa-solid fa-arrow-up"></i></div>
+            <div class="l-title">Top Row Expansion</div>
+            <div class="l-desc">Reach upwards to Q, W, E, R, T, Y, U, I, O, P without looking down.</div>
+            <div class="l-footer">
+                <div class="progress-wrapper">
+                    <div class="progress-labels"><span>Progress</span><span>0%</span></div>
+                    <div class="p-track"><div class="p-fill" style="width: 0%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lesson-card locked" onclick="startLesson('locked')">
+            <div class="icon-circle"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="l-title">Bottom Row Reach</div>
+            <div class="l-desc">Complete previous lessons to unlock Z, X, C, V, B, N, M training.</div>
+            <div class="l-footer">
+                <div class="locked-footer"><i class="fa-solid fa-lock"></i> Locked Content</div>
+            </div>
+        </div>
+
+        <div class="lesson-card locked" onclick="startLesson('locked')">
+            <div class="icon-circle"><i class="fa-solid fa-bolt"></i></div>
+            <div class="l-title">Speed & Rhythm</div>
+            <div class="l-desc">Advanced drills to increase your WPM while maintaining 98% accuracy.</div>
+            <div class="l-footer">
+                <div class="locked-footer"><i class="fa-solid fa-lock"></i> Locked Content</div>
+            </div>
+        </div>
+
+        <div class="lesson-card locked" onclick="startLesson('locked')">
+            <div class="icon-circle"><i class="fa-solid fa-code"></i></div>
+            <div class="l-title">Syntax & Symbols</div>
+            <div class="l-desc">Specialized training for programmers: Brackets, Logic operators, and more.</div>
+            <div class="l-footer">
+                <div class="locked-footer"><i class="fa-solid fa-lock"></i> Locked Content</div>
+            </div>
+        </div>
+
+        <div class="lesson-card locked" onclick="startLesson('locked')">
+            <div class="icon-circle"><i class="fa-solid fa-crown"></i></div>
+            <div class="l-title">Grandmaster Test</div>
+            <div class="l-desc">The final challenge. Type a complex text at 80 WPM to earn your Gold Certificate.</div>
+            <div class="l-footer">
+                <div class="locked-footer"><i class="fa-solid fa-lock"></i> Locked Content</div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p style="opacity:0.6; font-size:0.85rem;">&copy; 2026 Typology Inc. Learning.</p>
+    </footer>
+
+    <script>
+        // Auth Logic
+        window.onload = function() {
+            const authSection = document.getElementById('auth-section');
+            const savedUser = JSON.parse(localStorage.getItem('typology_user'));
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+            if (isLoggedIn && savedUser) {
+                let avatarContent = '';
+                if(savedUser.photo) {
+                    avatarContent = `<div class="avatar" style="background-image:url('${savedUser.photo}')"></div>`;
+                } else {
+                    const initial = savedUser.name ? savedUser.name.charAt(0).toUpperCase() : 'U';
+                    avatarContent = `<div class="avatar">${initial}</div>`;
+                }
+                
+                authSection.innerHTML = `
+                    <div class="user-pill" onclick="window.location.href='profile.html'">
+                        <span>${savedUser.name.split(' ')[0]}</span>
+                        ${avatarContent}
+                    </div>
+                `;
+            } else {
+                authSection.innerHTML = `<a href="login.html" class="btn-auth">Sign In</a>`;
+            }
+        };
+
+        // Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Click Logic
+        function startLesson(mode) {
+            if(mode === 'locked') {
+                const card = event.currentTarget;
+                card.style.transform = 'translateX(5px)';
+                setTimeout(() => card.style.transform = 'translateX(-5px)', 100);
+                setTimeout(() => card.style.transform = 'translateY(0)', 200);
+                alert("Please complete the previous lesson first!");
+                return;
+            }
+            window.location.href = `typing.html?mode=${mode}`;
+        }
+    </script>
+</body>
+</html>

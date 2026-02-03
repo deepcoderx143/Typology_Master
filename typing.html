@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Workstation | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --correct: #447793;
+            --error: #ef4444;
+            --cursor-glow: rgba(68, 119, 147, 0.3);
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow: 0 10px 30px -5px rgba(68, 119, 147, 0.15);
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            height: 100vh;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- 2. NAVBAR (Updated Links) --- */
+        .global-navbar {
+            height: 60px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .nav-brand { font-size: 1.2rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+        .nav-item:hover, .nav-item.active { color: var(--brand-primary); }
+
+        .user-pill { display: flex; align-items: center; cursor: pointer; }
+        .avatar { width: 32px; height: 32px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; font-size: 0.8rem; }
+
+        /* --- 3. WORKSPACE --- */
+        .workspace {
+            flex: 1; display: flex; flex-direction: column;
+            width: 100%; max-width: 1000px; margin: 0 auto;
+            padding: 20px; position: relative;
+        }
+
+        /* HUD Bar */
+        .hud-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+        }
+
+        .hud-tags { display: flex; gap: 8px; }
+        .tag { background: rgba(255,255,255,0.6); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); }
+
+        .stats-container {
+            display: flex; gap: 0;
+            background: var(--white); padding: 8px 0;
+            border-radius: 12px; box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .stat-box { text-align: center; padding: 0 15px; min-width: 70px; border-right: 1px solid #f1f5f9; }
+        .stat-box:last-child { border: none; }
+        .stat-val { font-size: 1.2rem; font-weight: 800; color: var(--brand-dark); line-height: 1; }
+        .stat-lbl { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-top: 2px; }
+
+        /* --- 4. FOCUS TYPING AREA --- */
+        .typing-wrapper {
+            flex: 1; display: flex; flex-direction: column; justify-content: center;
+            position: relative; width: 100%;
+        }
+
+        .focus-window {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 0 30px;
+            box-shadow: var(--shadow);
+            height: 140px; /* Fixed height for ~3 lines */
+            position: relative;
+            cursor: text;
+            overflow: hidden;
+            display: flex; align-items: center;
+            /* Fade edges */
+            mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        
+        .focus-window.focused { border: 2px solid var(--brand-primary); transform: scale(1.005); transition: 0.2s; }
+
+        #text-render {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            user-select: none;
+            white-space: pre-wrap;
+            word-break: break-word;
+            width: 100%;
+            position: absolute;
+            top: 40px;
+            transition: top 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Characters */
+        letter { position: relative; transition: color 0.1s; }
+        letter.correct { color: var(--correct); }
+        letter.incorrect { color: var(--error); text-decoration: underline wavy var(--error); }
+        letter.active { color: var(--brand-dark); background: var(--cursor-glow); border-radius: 3px; }
+        letter.active::before {
+            content: ''; position: absolute; left: -1px; top: 10%; height: 80%; width: 2px;
+            background: var(--brand-primary); animation: blink 1s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- 5. KEYBOARD (Desktop Only) --- */
+        .keyboard-deck {
+            margin-top: auto; display: flex; justify-content: center;
+            perspective: 600px; padding-bottom: 20px;
+        }
+        .mech-keyboard {
+            background: #cbd5e1; padding: 10px; border-radius: 12px;
+            display: flex; flex-direction: column; gap: 5px;
+            transform: rotateX(15deg);
+            box-shadow: 0 10px 0 #94a3b8, 0 15px 20px rgba(0,0,0,0.1);
+        }
+        .kb-row { display: flex; justify-content: center; gap: 5px; }
+        .key-cap {
+            width: 40px; height: 40px; background: #f8fafc; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: var(--text-muted); font-size: 0.8rem;
+            box-shadow: 0 3px 0 #cbd5e1; transition: 0.05s;
+        }
+        .key-cap.pressed { transform: translateY(3px); box-shadow: none; background: var(--brand-primary); color: white; }
+        .space-bar { width: 200px; }
+
+        /* Hidden Input */
+        #real-input { position: absolute; opacity: 0; top: 0; left: 0; height: 100%; width: 100%; z-index: 10; cursor: text; }
+
+        /* --- 6. RESULT MODAL --- */
+        .modal-backdrop {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 79, 99, 0.6); backdrop-filter: blur(5px);
+            z-index: 200; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .modal-backdrop.active { opacity: 1; pointer-events: all; }
+        .result-panel {
+            background: white; width: 90%; max-width: 400px; padding: 30px; border-radius: 20px;
+            text-align: center; transform: scale(0.95); transition: 0.3s;
+        }
+        .modal-backdrop.active .result-panel { transform: scale(1); }
+        .btn-restart { width: 100%; padding: 15px; background: var(--brand-primary); color: white; border: none; border-radius: 10px; font-weight: 700; margin-top: 20px; cursor: pointer; }
+        .btn-secondary { background: transparent; color: var(--text-muted); margin-top: 10px; width: 100%; padding: 10px; border: none; cursor: pointer; font-weight: 600; }
+
+        /* --- MOBILE RESPONSIVE FIXES --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; } /* Hide extra links on mobile */
+            .keyboard-deck { display: none; } /* Hide 3D keyboard on mobile */
+            .workspace { padding: 15px; }
+            .focus-window { height: 120px; padding: 0 15px; }
+            #text-render { font-size: 1.1rem; top: 35px; } /* Smaller text for mobile */
+            .hud-bar { justify-content: space-between; }
+            .stat-box { padding: 0 10px; min-width: 50px; }
+            .stat-val { font-size: 1rem; }
+            .global-navbar { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item active">Workstation</a>
+            <a href="games.html" class="nav-item">Arcade</a>
+            <a href="lessons.html" class="nav-item">Lessons</a>
+            <a href="certificate.html" class="nav-item">Certificate</a>
+        </div>
+        <div class="user-pill" id="nav-user-pill" onclick="window.location.href='profile.html'">
+            <div class="avatar" id="nav-avatar">G</div>
+        </div>
+    </nav>
+
+    <div class="workspace">
+        
+        <div class="hud-bar">
+            <div class="hud-tags">
+                <div class="tag" id="mode-badge">Standard</div>
+                <div class="tag" id="time-badge">60s</div>
+            </div>
+            <div class="stats-container">
+                <div class="stat-box"><div class="stat-val" id="timer">60</div><div class="stat-lbl">Time</div></div>
+                <div class="stat-box"><div class="stat-val" id="wpm">0</div><div class="stat-lbl">WPM</div></div>
+                <div class="stat-box"><div class="stat-val" id="accuracy">100%</div><div class="stat-lbl">Acc</div></div>
+            </div>
+            <i class="fa-solid fa-volume-high" style="color:var(--brand-primary); font-size:1.1rem; cursor:pointer;" onclick="toggleSound()" id="sound-icon"></i>
+        </div>
+
+        <div class="typing-wrapper">
+            <input type="text" id="real-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+            
+            <div class="focus-window" id="focus-window">
+                <div id="text-render"></div>
+            </div>
+            
+            <div style="text-align:center; margin-top:10px; color:var(--text-muted); font-size:0.8rem; opacity:0.6;">
+                <i class="fa-solid fa-keyboard"></i> Tap above to start
+            </div>
+        </div>
+
+        <div class="keyboard-deck">
+            <div class="mech-keyboard">
+                <div class="kb-row">
+                    <div class="key-cap" data-key="q">Q</div><div class="key-cap" data-key="w">W</div><div class="key-cap" data-key="e">E</div><div class="key-cap" data-key="r">R</div><div class="key-cap" data-key="t">T</div><div class="key-cap" data-key="y">Y</div><div class="key-cap" data-key="u">U</div><div class="key-cap" data-key="i">I</div><div class="key-cap" data-key="o">O</div><div class="key-cap" data-key="p">P</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key-cap" data-key="a">A</div><div class="key-cap" data-key="s">S</div><div class="key-cap" data-key="d">D</div><div class="key-cap" data-key="f">F</div><div class="key-cap" data-key="g">G</div><div class="key-cap" data-key="h">H</div><div class="key-cap" data-key="j">J</div><div class="key-cap" data-key="k">K</div><div class="key-cap" data-key="l">L</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key-cap" data-key="z">Z</div><div class="key-cap" data-key="x">X</div><div class="key-cap" data-key="c">C</div><div class="key-cap" data-key="v">V</div><div class="key-cap" data-key="b">B</div><div class="key-cap" data-key="n">N</div><div class="key-cap" data-key="m">M</div>
+                </div>
+                <div class="kb-row"><div class="key-cap space-bar" data-key=" ">SPACE</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="result-modal">
+        <div class="result-panel">
+            <h2 style="color:var(--text-main); margin-bottom:20px;">Finished!</h2>
+            <div style="font-size:3.5rem; font-weight:800; color:var(--brand-primary);" id="final-wpm">0</div>
+            <div style="font-weight:700; color:var(--text-muted); margin-bottom:20px; font-size:0.9rem;">WPM SPEED</div>
+            <div style="display:flex; justify-content:space-around; background:#f1f5f9; padding:15px; border-radius:12px;">
+                <div><strong id="final-acc" style="font-size:1.2rem;">0%</strong><br><span style="font-size:0.7rem; color:#64748b;">ACCURACY</span></div>
+                <div><strong id="final-chars" style="font-size:1.2rem;">0</strong><br><span style="font-size:0.7rem; color:#64748b;">CHARS</span></div>
+            </div>
+            <button class="btn-restart" onclick="location.reload()">Start New Test</button>
+            <button class="btn-secondary" onclick="window.location.href='index.html'">Dashboard</button>
+            <button class="btn-secondary" onclick="window.location.href='certificate.html'">Get Certificate</button>
+        </div>
+    </div>
+
+    <script>
+        // --- AUTH CHECK ---
+        const savedUser = JSON.parse(localStorage.getItem('typology_user'));
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        if (isLoggedIn && savedUser) {
+            const avatar = document.getElementById('nav-avatar');
+            if(savedUser.photo) {
+                avatar.style.backgroundImage = `url(${savedUser.photo})`;
+                avatar.innerText = '';
+            } else {
+                avatar.innerText = savedUser.name.charAt(0).toUpperCase();
+            }
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const config = {
+            time: parseInt(urlParams.get('time')) || 60,
+            content: urlParams.get('content') || 'medium',
+            mode: urlParams.get('mode') || 'normal',
+            sound: true
+        };
+
+        const state = { isRunning: false, timeLeft: config.time, timerId: null, charIndex: 0, mistakes: 0, textChars: [] };
+
+        const datasets = {
+            medium: "technology computer science future robot system data network internet cyber power energy light space earth mars galaxy universe human life mind think learn create build design code program logic algorithm database security firewall bandwidth latency processor memory storage cloud virtual reality",
+            quotes: "The only way to do great work is to love what you do. Success is not final failure is not fatal it is the courage to continue that counts. In the middle of difficulty lies opportunity. Believe you can and you are halfway there.",
+            scientific: "photosynthesis mitochondria cytoplasm nucleus electron proton neutron gravity relativity quantum thermodynamics evolution genome chromosome molecule atom element compound reaction catalyst enzyme polymer organic inorganic velocity acceleration momentum",
+            literature: "It was the best of times it was the worst of times. To be or not to be that is the question. All the world is a stage and all the men and women merely players. I wandered lonely as a cloud that floats on high o'er vales and hills.",
+            coding: "function init() { return true; } const x = 10; let list = [1, 2, 3]; list.map(n => n * 2); if (x > 5) { console.log('Hello'); } import React from 'react'; class Node { constructor(val) { this.val = val; } }"
+        };
+
+        function generateNumbers() { let s=""; for(let i=0;i<100;i++) s+= Math.floor(Math.random()*1000) + " "; return s; }
+        function generatePunctuation() { let s=""; let w=datasets.medium.split(" "); for(let i=0;i<60;i++) s+= w[i%w.length] + "!@#$%^&*()"[Math.floor(Math.random()*10)] + " "; return s; }
+
+        const ui = {
+            display: document.getElementById('text-render'),
+            input: document.getElementById('real-input'),
+            window: document.getElementById('focus-window'),
+            timer: document.getElementById('timer'),
+            wpm: document.getElementById('wpm'),
+            acc: document.getElementById('accuracy'),
+            modal: document.getElementById('result-modal')
+        };
+
+        function init() {
+            document.getElementById('time-badge').innerText = config.time + 's';
+            document.getElementById('mode-badge').innerText = config.mode === 'normal' ? config.content.toUpperCase() : config.mode.toUpperCase();
+            ui.timer.innerText = config.time;
+
+            let text = "";
+            if (config.mode === 'numbers') text = generateNumbers();
+            else if (config.mode === 'punctuation') text = generatePunctuation();
+            else if (config.mode === 'coding') text = datasets.coding;
+            else text = datasets[config.content] || datasets.medium;
+            
+            while(text.length < 800) text += " " + text;
+
+            state.textChars = text.split("");
+            ui.display.innerHTML = "";
+            state.textChars.forEach(char => {
+                const el = document.createElement('letter');
+                el.innerText = char;
+                ui.display.appendChild(el);
+            });
+            ui.display.children[0].classList.add('active');
+            
+            // Adjust top position for mobile vs desktop
+            const startTop = window.innerWidth < 768 ? 35 : 40;
+            ui.display.style.top = startTop + "px";
+            
+            ui.input.focus();
+        }
+
+        function startSession() {
+            if (state.isRunning) return;
+            state.isRunning = true;
+            state.timerId = setInterval(() => {
+                state.timeLeft--;
+                ui.timer.innerText = state.timeLeft;
+                const wpm = Math.round(((state.charIndex - state.mistakes) / 5) / ((config.time - state.timeLeft) / 60));
+                ui.wpm.innerText = isFinite(wpm) && wpm > 0 ? wpm : 0;
+                if (state.timeLeft <= 0) finishSession();
+            }, 1000);
+        }
+
+        function finishSession() {
+            clearInterval(state.timerId);
+            state.isRunning = false;
+            ui.input.blur();
+            document.getElementById('final-wpm').innerText = ui.wpm.innerText;
+            document.getElementById('final-acc').innerText = ui.acc.innerText;
+            document.getElementById('final-chars').innerText = state.charIndex;
+            ui.modal.classList.add('active');
+        }
+
+        ui.input.addEventListener('input', (e) => {
+            if (!state.isRunning && state.timeLeft > 0) startSession();
+            
+            const val = ui.input.value;
+            const letters = ui.display.querySelectorAll('letter');
+            
+            // Basic Backspace handling
+            if (val.length < state.charIndex) {
+                 if(state.charIndex > 0) {
+                    letters[state.charIndex].classList.remove('active');
+                    state.charIndex--;
+                    letters[state.charIndex].classList.remove('correct', 'incorrect');
+                    letters[state.charIndex].classList.add('active');
+                 }
+                 return;
+            }
+
+            const typed = val.slice(-1);
+            const target = state.textChars[state.charIndex];
+
+            if(config.sound) playSound();
+
+            if (typed === target) letters[state.charIndex].classList.add('correct');
+            else { letters[state.charIndex].classList.add('incorrect'); state.mistakes++; }
+
+            letters[state.charIndex].classList.remove('active');
+            state.charIndex++;
+            
+            if(state.charIndex < letters.length) {
+                const activeChar = letters[state.charIndex];
+                activeChar.classList.add('active');
+                
+                // --- SMOOTH SCROLL (Responsive) ---
+                const lineHeight = window.innerWidth < 768 ? 40 : 50; 
+                const currentLine = Math.floor(activeChar.offsetTop / lineHeight);
+                const baseTop = window.innerWidth < 768 ? 35 : 40;
+                const newTop = baseTop - (currentLine * lineHeight);
+                ui.display.style.top = newTop + "px";
+                
+            } else finishSession();
+
+            const acc = Math.round(((state.charIndex - state.mistakes) / state.charIndex) * 100);
+            ui.acc.innerText = isNaN(acc) ? '100%' : acc + '%';
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const key = document.querySelector(`.key-cap[data-key="${e.key.toLowerCase()}"]`);
+            if(key) key.classList.add('pressed');
+            if(document.activeElement !== ui.input && !ui.modal.classList.contains('active')) ui.input.focus();
+        });
+        document.addEventListener('keyup', (e) => {
+            const key = document.querySelector(`.key-cap[data-key="${e.key.toLowerCase()}"]`);
+            if(key) key.classList.remove('pressed');
+        });
+
+        function playSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            gain.gain.setValueAtTime(0.05, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+            osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.05);
+        }
+
+        function toggleSound() { config.sound = !config.sound; document.getElementById('sound-icon').className = config.sound ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'; ui.input.focus(); }
+
+        init();
+    </script>
+</body>
+</html>

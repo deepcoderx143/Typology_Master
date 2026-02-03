@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Achievements | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            
+            --white: #ffffff;
+            --surface: #f1f5f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --gold: #d4af37;
+            --silver: #94a3b8;
+            --bronze: #cd7f32;
+            
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow-card: 0 15px 30px -5px rgba(68, 119, 147, 0.1);
+            --shadow-glow: 0 0 20px rgba(68, 119, 147, 0.2);
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- NAVBAR --- */
+        .global-navbar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px;
+            position: fixed; top: 0; left: 0; width: 100%;
+            z-index: 1000;
+        }
+        .nav-brand { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
+        .nav-item:hover, .nav-item.active { color: var(--brand-primary); }
+        .user-pill { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--brand-primary); font-size: 0.9rem; cursor: pointer; }
+        .avatar { width: 35px; height: 35px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+        .btn-auth { padding: 8px 20px; border-radius: 50px; border: 1px solid rgba(68,119,147,0.2); background: transparent; color: var(--brand-primary); font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+
+        /* --- HEADER --- */
+        .page-header {
+            padding-top: 130px; padding-bottom: 50px;
+            text-align: center; position: relative;
+        }
+        .header-tag {
+            background: rgba(68, 119, 147, 0.1); color: var(--brand-primary);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+            display: inline-block; margin-bottom: 15px;
+        }
+        .header-title { font-size: 2.5rem; font-weight: 800; color: var(--brand-dark); margin: 0 0 10px; }
+        .header-subtitle { color: var(--text-muted); max-width: 600px; margin: 0 auto; font-size: 1rem; }
+
+        /* --- BADGE GRID --- */
+        .badge-grid {
+            max-width: 1100px; margin: 0 auto; padding: 0 40px 100px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .badge-card {
+            background: var(--white); border-radius: 24px; padding: 30px;
+            border: 1px solid rgba(255,255,255,0.6);
+            display: flex; align-items: center; gap: 20px;
+            position: relative; overflow: hidden;
+            transition: 0.3s;
+        }
+
+        /* Locked State */
+        .badge-card.locked { opacity: 0.6; background: rgba(255,255,255,0.5); filter: grayscale(1); }
+        .badge-card.locked::after {
+            content: '\f023'; font-family: "Font Awesome 6 Free"; font-weight: 900;
+            position: absolute; top: 15px; right: 15px; font-size: 1.2rem; color: #94a3b8;
+        }
+
+        /* Unlocked State */
+        .badge-card.unlocked {
+            box-shadow: var(--shadow-card);
+            border-color: var(--brand-primary);
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f8 100%);
+        }
+        .badge-card.unlocked:hover { transform: translateY(-5px); box-shadow: var(--shadow-glow); }
+        
+        .badge-icon-box {
+            width: 70px; height: 70px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; flex-shrink: 0;
+            background: var(--surface); color: var(--text-muted);
+        }
+
+        /* Badge Colors */
+        .unlocked .badge-icon-box.gold { background: rgba(212, 175, 55, 0.1); color: var(--gold); border: 2px solid var(--gold); }
+        .unlocked .badge-icon-box.silver { background: rgba(148, 163, 184, 0.1); color: var(--silver); border: 2px solid var(--silver); }
+        .unlocked .badge-icon-box.bronze { background: rgba(205, 127, 50, 0.1); color: var(--bronze); border: 2px solid var(--bronze); }
+        .unlocked .badge-icon-box.special { background: rgba(68, 119, 147, 0.1); color: var(--brand-primary); border: 2px solid var(--brand-primary); }
+
+        .badge-info h3 { margin: 0 0 5px; font-size: 1.1rem; font-weight: 800; color: var(--brand-dark); }
+        .badge-info p { margin: 0 0 10px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+        
+        .badge-date { font-size: 0.75rem; color: var(--brand-primary); font-weight: 700; opacity: 0; transform: translateY(5px); transition: 0.3s; }
+        .unlocked .badge-date { opacity: 1; transform: translateY(0); }
+
+        /* --- FOOTER --- */
+        footer { background: var(--text-main); color: white; padding: 40px; text-align: center; margin-top: auto; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .global-navbar { padding: 0 20px; }
+            .badge-grid { grid-template-columns: 1fr; padding: 0 20px 60px; }
+            .badge-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item">Workstation</a>
+            <a href="games.html" class="nav-item">Arcade</a>
+            <a href="achievements.html" class="nav-item active">Rewards</a>
+        </div>
+        <div id="auth-section">
+            <a href="login.html" class="btn-auth">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="header-tag">Hall of Fame</div>
+        <h1 class="header-title">Your Trophies</h1>
+        <p class="header-subtitle">Unlock badges by improving your speed, accuracy, and consistency.</p>
+    </div>
+
+    <div class="badge-grid">
+
+        <div class="badge-card unlocked">
+            <div class="badge-icon-box bronze">
+                <i class="fa-solid fa-seedling"></i>
+            </div>
+            <div class="badge-info">
+                <h3>Rookie Typist</h3>
+                <p>Complete your first typing test with >90% accuracy.</p>
+                <div class="badge-date">Unlocked: Feb 01, 2026</div>
+            </div>
+        </div>
+
+        <div class="badge-card locked" id="badge-speed-50">
+            <div class="badge-icon-box silver">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div class="badge-info">
+                <h3>Speed Demon</h3>
+                <p>Reach a typing speed of 50 WPM.</p>
+                <div class="badge-date" id="date-speed-50">Locked</div>
+            </div>
+        </div>
+
+        <div class="badge-card locked" id="badge-acc-100">
+            <div class="badge-icon-box gold">
+                <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div class="badge-info">
+                <h3>Perfectionist</h3>
+                <p>Complete a test with 100% accuracy (min 60s).</p>
+                <div class="badge-date">Locked</div>
+            </div>
+        </div>
+
+        <div class="badge-card unlocked">
+            <div class="badge-icon-box special">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="badge-info">
+                <h3>Daily Streak</h3>
+                <p>Practice for 3 consecutive days.</p>
+                <div class="badge-date">Unlocked: Feb 03, 2026</div>
+            </div>
+        </div>
+
+        <div class="badge-card locked">
+            <div class="badge-icon-box special">
+                <i class="fa-solid fa-gamepad"></i>
+            </div>
+            <div class="badge-info">
+                <h3>Arcade Master</h3>
+                <p>Score 1000+ points in Nebula Defender.</p>
+                <div class="badge-date">Locked</div>
+            </div>
+        </div>
+
+        <div class="badge-card locked">
+            <div class="badge-icon-box gold">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <div class="badge-info">
+                <h3>The Typologist</h3>
+                <p>Reach 100 WPM with 98% Accuracy.</p>
+                <div class="badge-date">Locked</div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p style="opacity:0.6; font-size:0.85rem;">&copy; 2026 Typology Inc. Awards.</p>
+    </footer>
+
+    <script>
+        window.onload = function() {
+            // Auth Logic
+            const authSection = document.getElementById('auth-section');
+            const savedUser = JSON.parse(localStorage.getItem('typology_user'));
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+            if (isLoggedIn && savedUser) {
+                let avatarContent = savedUser.photo 
+                    ? `<div class="avatar" style="background-image:url('${savedUser.photo}')"></div>` 
+                    : `<div class="avatar">${savedUser.name.charAt(0).toUpperCase()}</div>`;
+                
+                authSection.innerHTML = `
+                    <div class="user-pill" onclick="window.location.href='profile.html'">
+                        <span>${savedUser.name.split(' ')[0]}</span>
+                        ${avatarContent}
+                    </div>
+                `;
+
+                // --- MOCK UNLOCK LOGIC ---
+                // In a real app, this would check actual history.
+                // Here we simulate checking if user is "Deepak" (or anyone logged in)
+                
+                // Unlock "Speed Demon" if name exists (Just to show effect)
+                const speedBadge = document.getElementById('badge-speed-50');
+                if(speedBadge) {
+                    speedBadge.classList.remove('locked');
+                    speedBadge.classList.add('unlocked');
+                    document.getElementById('date-speed-50').innerText = "Unlocked: Just Now";
+                }
+            } else {
+                authSection.innerHTML = `<a href="login.html" class="btn-auth">Sign In</a>`;
+            }
+        };
+    </script>
+</body>
+</html>

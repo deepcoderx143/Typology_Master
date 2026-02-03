@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Access | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. LUXURY VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            
+            --white: #ffffff;
+            --surface: #f1f5f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow-card: 0 20px 40px -5px rgba(68, 119, 147, 0.15);
+            --shadow-input: 0 2px 5px rgba(0,0,0,0.02);
+            
+            --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- 2. GLOBAL NAVBAR (Simplified for Auth) --- */
+        .global-navbar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px;
+            position: fixed; top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .nav-brand { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; transition: 0.2s; position: relative; }
+        .nav-item:hover { color: var(--brand-primary); }
+        
+        .close-link { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 6px; }
+        .close-link:hover { color: var(--brand-dark); }
+
+        /* --- 3. SPLIT LAYOUT --- */
+        .auth-wrapper {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 70px; /* Navbar height */
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left Side: Visuals */
+        .auth-visual {
+            flex: 1;
+            background: linear-gradient(135deg, #1e293b 0%, #447793 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-content { position: relative; z-index: 2; max-width: 500px; text-align: center; }
+        .visual-title { font-size: 3rem; font-weight: 800; margin-bottom: 20px; line-height: 1.2; }
+        .visual-desc { font-size: 1.1rem; opacity: 0.8; line-height: 1.6; margin-bottom: 40px; }
+        
+        /* Rotating Rings */
+        .visual-circle {
+            position: absolute; width: 600px; height: 600px;
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            animation: spin 30s linear infinite;
+        }
+        .visual-circle::before {
+            content: ''; position: absolute; top: -10px; left: 50%; width: 20px; height: 20px;
+            background: rgba(255,255,255,0.2); border-radius: 50%;
+        }
+
+        /* Right Side: Form Container */
+        .auth-form-container {
+            flex: 1;
+            display: flex; justify-content: center; align-items: center;
+            background: var(--white);
+            position: relative;
+            padding: 40px;
+        }
+
+        .form-box {
+            width: 100%; max-width: 420px;
+            position: relative;
+        }
+
+        /* --- 4. FORM ELEMENTS --- */
+        .form-header { text-align: center; margin-bottom: 40px; }
+        .form-title { font-size: 2rem; font-weight: 800; color: var(--brand-dark); margin-bottom: 10px; }
+        .form-subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        .input-group { position: relative; margin-bottom: 20px; }
+        
+        .form-input {
+            width: 100%; padding: 15px 15px 15px 45px;
+            border: 2px solid #e2e8f0; border-radius: 12px;
+            font-size: 1rem; font-family: 'Manrope', sans-serif;
+            transition: 0.3s; background: var(--surface); color: var(--brand-dark);
+        }
+        
+        .form-input:focus { border-color: var(--brand-primary); background: white; box-shadow: var(--shadow-input); }
+        .form-input:focus + .input-icon { color: var(--brand-primary); }
+
+        .input-icon {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); transition: 0.3s; font-size: 1.1rem;
+        }
+
+        .btn-submit {
+            width: 100%; padding: 16px;
+            background: var(--brand-primary); color: white;
+            border: none; border-radius: 12px;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px;
+            box-shadow: 0 10px 20px rgba(68, 119, 147, 0.2);
+            margin-top: 10px;
+        }
+        .btn-submit:hover { transform: translateY(-2px); background: var(--brand-dark); box-shadow: 0 15px 30px rgba(68, 119, 147, 0.3); }
+
+        .form-footer { margin-top: 30px; text-align: center; font-size: 0.9rem; color: var(--text-muted); }
+        .link-text { color: var(--brand-primary); font-weight: 700; cursor: pointer; text-decoration: none; }
+        .link-text:hover { text-decoration: underline; }
+
+        /* Social Buttons */
+        .social-login { display: flex; gap: 15px; margin-top: 30px; justify-content: center; }
+        .social-btn {
+            width: 50px; height: 50px; border-radius: 12px;
+            border: 1px solid #e2e8f0; background: white;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); font-size: 1.2rem; cursor: pointer;
+            transition: 0.3s;
+        }
+        .social-btn:hover { background: var(--surface); transform: translateY(-3px); }
+
+        /* --- 5. ANIMATIONS & VIEWS --- */
+        .view-section {
+            position: absolute; top: 0; left: 0; width: 100%;
+            transition: 0.5s var(--ease-out);
+            opacity: 0; pointer-events: none;
+            transform: translateX(50px);
+        }
+
+        .view-section.active {
+            opacity: 1; pointer-events: all;
+            transform: translateX(0);
+            position: relative;
+        }
+
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .reveal { animation: fadeUp 0.8s ease-out backwards; }
+
+        /* --- MOBILE --- */
+        @media (max-width: 900px) {
+            .auth-wrapper { flex-direction: column; }
+            .auth-visual { padding: 40px 20px; min-height: 280px; flex: none; text-align: center; }
+            .visual-title { font-size: 2rem; }
+            .visual-circle { width: 300px; height: 300px; }
+            .nav-links { display: none; }
+            .global-navbar { padding: 0 20px; }
+            .auth-form-container { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item">Workstation</a>
+        </div>
+        <a href="index.html" class="close-link"><i class="fa-solid fa-xmark"></i> Close</a>
+    </nav>
+
+    <div class="auth-wrapper">
+        
+        <div class="auth-visual">
+            <div class="visual-circle"></div>
+            <div class="visual-circle" style="width:400px; height:400px; animation-duration:20s; animation-direction:reverse; border-color:rgba(255,255,255,0.05);"></div>
+            
+            <div class="visual-content">
+                <h1 class="visual-title reveal">Unlock Your<br>Potential.</h1>
+                <p class="visual-desc reveal" style="animation-delay:0.2s;">Join thousands of typists improving their workflow, speed, and accuracy every single day.</p>
+                
+                <div class="reveal" style="animation-delay:0.4s; display:flex; justify-content:center; gap:30px; opacity:0.8;">
+                    <div style="text-align:center;"><strong style="font-size:1.5rem; display:block;">10M+</strong><span style="font-size:0.8rem;">TESTS</span></div>
+                    <div style="width:1px; background:rgba(255,255,255,0.3);"></div>
+                    <div style="text-align:center;"><strong style="font-size:1.5rem; display:block;">4.9</strong><span style="font-size:0.8rem;">RATING</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-container">
+            <div class="form-box">
+                
+                <div id="view-login" class="view-section active">
+                    <div class="form-header">
+                        <h2 class="form-title">Welcome Back</h2>
+                        <p class="form-subtitle">Enter your credentials to access your workspace.</p>
+                    </div>
+
+                    <form onsubmit="handleLogin(event)">
+                        <div class="input-group">
+                            <input type="email" class="form-input" placeholder="Email Address" required>
+                            <i class="fa-regular fa-envelope input-icon"></i>
+                        </div>
+                        
+                        <div class="input-group">
+                            <input type="password" class="form-input" placeholder="Password" required>
+                            <i class="fa-solid fa-lock input-icon"></i>
+                        </div>
+
+                        <div style="text-align:right; margin-bottom:20px;">
+                            <a href="#" style="font-size:0.85rem; color:var(--text-muted); text-decoration:none;">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="btn-submit">
+                            <span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <div class="social-login">
+                        <div class="social-btn"><i class="fa-brands fa-google"></i></div>
+                        <div class="social-btn"><i class="fa-brands fa-github"></i></div>
+                    </div>
+
+                    <div class="form-footer">
+                        Don't have an account? <span class="link-text" onclick="switchView('signup')">Create one</span>
+                    </div>
+                </div>
+
+                <div id="view-signup" class="view-section">
+                    <div class="form-header">
+                        <h2 class="form-title">Create Account</h2>
+                        <p class="form-subtitle">Start your journey to typing mastery today.</p>
+                    </div>
+
+                    <form onsubmit="handleSignup(event)">
+                        <div class="input-group">
+                            <input type="text" class="form-input" placeholder="Full Name" required>
+                            <i class="fa-regular fa-user input-icon"></i>
+                        </div>
+
+                        <div class="input-group">
+                            <input type="email" class="form-input" placeholder="Email Address" required>
+                            <i class="fa-regular fa-envelope input-icon"></i>
+                        </div>
+                        
+                        <div class="input-group">
+                            <input type="password" class="form-input" placeholder="Create Password" required>
+                            <i class="fa-solid fa-lock input-icon"></i>
+                        </div>
+
+                        <button type="submit" class="btn-submit">
+                            <span>Create Account</span> <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                    </form>
+
+                    <div class="form-footer">
+                        Already have an account? <span class="link-text" onclick="switchView('login')">Sign In</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. VIEW SWITCHER LOGIC ---
+        function switchView(target) {
+            const loginView = document.getElementById('view-login');
+            const signupView = document.getElementById('view-signup');
+
+            if (target === 'signup') {
+                // Fade Out Login
+                loginView.style.transform = 'translateX(-50px)';
+                loginView.style.opacity = '0';
+                setTimeout(() => {
+                    loginView.classList.remove('active');
+                    loginView.style.transform = 'translateX(50px)';
+                    
+                    // Fade In Signup
+                    signupView.classList.add('active');
+                    setTimeout(() => {
+                        signupView.style.transform = 'translateX(0)';
+                        signupView.style.opacity = '1';
+                    }, 50);
+                }, 300);
+            } else {
+                // Fade Out Signup
+                signupView.style.transform = 'translateX(50px)';
+                signupView.style.opacity = '0';
+                setTimeout(() => {
+                    signupView.classList.remove('active');
+                    
+                    // Fade In Login
+                    loginView.classList.add('active');
+                    setTimeout(() => {
+                        loginView.style.transform = 'translateX(0)';
+                        loginView.style.opacity = '1';
+                    }, 50);
+                }, 300);
+            }
+        }
+
+        // --- 2. SIGN UP LOGIC (Save Data) ---
+        function handleSignup(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('.btn-submit');
+            const inputs = e.target.querySelectorAll('input');
+            const name = inputs[0].value;
+            const email = inputs[1].value;
+            const pass = inputs[2].value;
+
+            if(!name || !email || !pass) { alert("Please fill all fields!"); return; }
+
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...';
+            btn.style.opacity = '0.8';
+
+            // Create User Object
+            const userData = { name: name, email: email, pass: pass, bio: "New Typist", photo: "" };
+            
+            // Save to Browser Storage
+            localStorage.setItem('typology_user', JSON.stringify(userData));
+            
+            // Auto Login State
+            localStorage.setItem('isLoggedIn', 'true');
+
+            setTimeout(() => {
+                alert("Account Created! Let's setup your profile.");
+                // Redirect to Profile Setup instead of Dashboard
+                window.location.href = 'profile.html';
+            }, 1500);
+        }
+
+        // --- 3. LOGIN LOGIC (Check Data) ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('.btn-submit');
+            const inputs = e.target.querySelectorAll('input');
+            const email = inputs[0].value;
+            const pass = inputs[1].value;
+
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying...';
+            
+            setTimeout(() => {
+                // Get Saved Data
+                const savedUser = JSON.parse(localStorage.getItem('typology_user'));
+
+                if (savedUser && savedUser.email === email && savedUser.pass === pass) {
+                    // Success
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Success!';
+                    btn.style.background = '#10b981';
+                    localStorage.setItem('isLoggedIn', 'true');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html'; // Go to Dashboard
+                    }, 1000);
+                } else {
+                    // Fail
+                    alert("Invalid Email or Password! (Try signing up first)");
+                    btn.innerHTML = '<span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>';
+                }
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

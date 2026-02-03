@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nebula Defender | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. LUXURY VARIABLES (Consistent) --- */
+        :root {
+            --brand-primary: #447793;  /* Teal */
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;       /* Light Blue-Grey */
+            
+            --white: #ffffff;
+            --surface: #f1f5f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow: 0 20px 40px -5px rgba(68, 119, 147, 0.15);
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            height: 100vh;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- 2. GLOBAL NAVBAR (Consistent) --- */
+        .global-navbar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+            flex-shrink: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .nav-brand { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; transition: 0.2s; position: relative; }
+        .nav-item:hover, .nav-item.active { color: var(--brand-primary); }
+        
+        /* Auth Pill */
+        .btn-auth {
+            padding: 8px 20px; border-radius: 50px; border: 1px solid rgba(68,119,147,0.2);
+            background: transparent; color: var(--brand-primary); font-weight: 700; font-size: 0.9rem;
+            cursor: pointer; transition: 0.3s; text-decoration: none;
+        }
+        .user-pill { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--brand-primary); font-size: 0.9rem; cursor: pointer; }
+        .avatar { width: 35px; height: 35px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+
+        /* --- 3. GAME CONTAINER --- */
+        .game-wrapper {
+            flex: 1; position: relative;
+            width: 100%; height: 100%;
+            cursor: crosshair;
+            overflow: hidden;
+        }
+
+        /* Ambient Background Orb */
+        .bg-orb {
+            position: absolute; width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: -1; pointer-events: none; opacity: 0.6;
+        }
+
+        canvas { display: block; width: 100%; height: 100%; }
+
+        /* --- 4. HUD (Heads Up Display) --- */
+        .hud-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding: 30px 40px;
+            pointer-events: none;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .hud-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .score-card {
+            background: var(--white);
+            padding: 15px 30px; border-radius: 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .score-val { font-size: 2rem; font-weight: 800; color: var(--brand-dark); line-height: 1; font-family: 'Manrope', sans-serif; }
+        .score-lbl { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-top: 5px; }
+
+        .lives-box {
+            display: flex; gap: 8px;
+            background: var(--white); padding: 12px 20px;
+            border-radius: 50px; box-shadow: var(--shadow);
+        }
+        .heart { color: var(--danger); font-size: 1.2rem; transition: 0.3s; }
+        .heart.lost { color: #cbd5e1; transform: scale(0.8); }
+
+        /* --- 5. MODALS (Start / Game Over) --- */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(221, 232, 237, 0.6); /* Brand BG with opacity */
+            backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 50; transition: 0.3s;
+        }
+        .modal-overlay.hidden { opacity: 0; pointer-events: none; }
+
+        .game-card {
+            background: var(--white);
+            padding: 50px; border-radius: 30px;
+            text-align: center; max-width: 450px; width: 90%;
+            box-shadow: 0 30px 60px rgba(68, 119, 147, 0.2);
+            animation: slideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        h1 { font-size: 2.5rem; color: var(--brand-dark); margin: 0 0 10px; font-weight: 800; }
+        p { color: var(--text-muted); margin-bottom: 30px; font-size: 1rem; line-height: 1.6; }
+
+        .btn-primary {
+            background: var(--brand-primary); color: white;
+            border: none; padding: 16px 40px; border-radius: 12px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            transition: 0.3s; display: flex; align-items: center; gap: 10px; margin: 0 auto;
+            box-shadow: 0 10px 20px rgba(68, 119, 147, 0.2);
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(68, 119, 147, 0.3); background: var(--brand-dark); }
+
+        .btn-link {
+            display: block; margin-top: 20px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 600;
+        }
+        .btn-link:hover { color: var(--brand-primary); }
+
+        /* Mobile Input */
+        #hidden-input { position: absolute; opacity: 0; top: -1000px; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .global-navbar { padding: 0 20px; }
+            .hud-layer { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item">Workstation</a>
+            <a href="games.html" class="nav-item active">Arcade</a>
+            <a href="games.html" class="nav-item">Leaderboard</a>
+            <a href="lessons.html" class="nav-item">Lessons</a>
+            <a href="certificate.html" class="nav-item">Certificate</a>
+        </div>
+        <div id="auth-section">
+            <a href="login.html" class="btn-auth">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="game-wrapper" onclick="focusInput()">
+        <div class="bg-orb"></div>
+        
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="hud-layer">
+            <div class="hud-top">
+                <div class="score-card">
+                    <div class="score-val" id="score">0</div>
+                    <div class="score-lbl">Score</div>
+                </div>
+                <div class="lives-box" id="lives">
+                    <i class="fa-solid fa-heart heart"></i>
+                    <i class="fa-solid fa-heart heart"></i>
+                    <i class="fa-solid fa-heart heart"></i>
+                    <i class="fa-solid fa-heart heart"></i>
+                    <i class="fa-solid fa-heart heart"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="start-modal">
+            <div class="game-card">
+                <div style="font-size:3.5rem; color:var(--brand-primary); margin-bottom:15px;"><i class="fa-solid fa-rocket"></i></div>
+                <h1>Nebula Defender</h1>
+                <p>Type the falling words before they hit the bottom. Protect your system integrity.</p>
+                <button class="btn-primary" onclick="startGame()">
+                    <i class="fa-solid fa-play"></i> Start Game
+                </button>
+            </div>
+        </div>
+
+        <div class="modal-overlay hidden" id="end-modal">
+            <div class="game-card">
+                <div style="font-size:3.5rem; color:var(--danger); margin-bottom:15px;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h1 style="color:var(--text-main);">Game Over</h1>
+                <p>You defended the system well. Final Score:</p>
+                <div style="font-size:3rem; font-weight:800; color:var(--brand-primary); margin-bottom:20px;" id="final-score">0</div>
+                <button class="btn-primary" onclick="startGame()">
+                    <i class="fa-solid fa-rotate-left"></i> Try Again
+                </button>
+                <a href="games.html" class="btn-link">Exit to Arcade</a>
+            </div>
+        </div>
+    </div>
+
+    <input type="text" id="hidden-input" autocomplete="off">
+
+    <script>
+        // --- 1. AUTH CHECK (Navbar) ---
+        window.onload = function() {
+            const authSection = document.getElementById('auth-section');
+            const savedUser = JSON.parse(localStorage.getItem('typology_user'));
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+            if (isLoggedIn && savedUser) {
+                let avatarContent = '';
+                if(savedUser.photo) {
+                    avatarContent = `<div class="avatar" style="background-image:url('${savedUser.photo}')"></div>`;
+                } else {
+                    const initial = savedUser.name ? savedUser.name.charAt(0).toUpperCase() : 'U';
+                    avatarContent = `<div class="avatar">${initial}</div>`;
+                }
+                
+                authSection.innerHTML = `
+                    <div class="user-pill" onclick="window.location.href='profile.html'">
+                        <span>${savedUser.name.split(' ')[0]}</span>
+                        ${avatarContent}
+                    </div>
+                `;
+            }
+            // Trigger resize
+            resize();
+        };
+
+        /**
+         * TYPOLOGY GAME ENGINE (Light Mode Adapted)
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const input = document.getElementById('hidden-input');
+        
+        // UI Refs
+        const startModal = document.getElementById('start-modal');
+        const endModal = document.getElementById('end-modal');
+        const scoreEl = document.getElementById('score');
+        const finalScoreEl = document.getElementById('final-score');
+        const livesContainer = document.getElementById('lives');
+
+        let state = {
+            active: false,
+            score: 0,
+            lives: 5,
+            words: [],
+            particles: [],
+            lastSpawn: 0,
+            spawnRate: 2000,
+            speed: 1.0
+        };
+
+        const wordList = [
+            "system", "data", "code", "node", "java", "ruby", "link", "user", "file", "disk", 
+            "grid", "host", "load", "ping", "port", "root", "scan", "task", "unit", "view",
+            "wifi", "zone", "byte", "chip", "core", "docs", "edge", "font", "gate", "hash",
+            "icon", "json", "keys", "lock", "meta", "name", "open", "path", "quit", "read",
+            "save", "tags", "unix", "void", "web", "xml", "yaml", "zip", "zoom", "logic"
+        ];
+
+        // Resize Canvas
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+
+        // --- CLASSES ---
+        class Word {
+            constructor() {
+                this.text = wordList[Math.floor(Math.random() * wordList.length)];
+                this.x = Math.random() * (canvas.width - 200) + 100;
+                this.y = -50;
+                this.speed = (Math.random() * 0.5 + 0.5) * state.speed;
+                this.matched = 0;
+            }
+            update() { this.y += this.speed; }
+            draw() {
+                ctx.font = "bold 24px 'JetBrains Mono'";
+                
+                // Draw Matched Part (Teal - Brand Primary)
+                let matchedStr = this.text.substring(0, this.matched);
+                let remainStr = this.text.substring(this.matched);
+                let mWidth = ctx.measureText(matchedStr).width;
+
+                ctx.fillStyle = "#447793"; // Brand Primary
+                ctx.fillText(matchedStr, this.x, this.y);
+
+                // Draw Remaining Part (Dark Slate - Text Main)
+                ctx.fillStyle = "#1e293b"; // Text Main
+                ctx.fillText(remainStr, this.x + mWidth, this.y);
+            }
+        }
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.vx = (Math.random() - 0.5) * 5;
+                this.vy = (Math.random() - 0.5) * 5;
+                this.life = 1.0;
+                this.color = "#447793"; // Brand Primary Particles
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.life -= 0.03; }
+            draw() {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, 4, 0, Math.PI*2); ctx.fill();
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        // --- GAME LOOP ---
+        function startGame() {
+            state = { active: true, score: 0, lives: 5, words: [], particles: [], lastSpawn: 0, spawnRate: 2000, speed: 1.0 };
+            startModal.classList.add('hidden');
+            endModal.classList.add('hidden');
+            scoreEl.innerText = "0";
+            updateLives();
+            input.value = "";
+            input.focus();
+            requestAnimationFrame(loop);
+        }
+
+        function spawnWord(time) {
+            if (time - state.lastSpawn > state.spawnRate) {
+                state.words.push(new Word());
+                state.lastSpawn = time;
+                if(state.spawnRate > 600) state.spawnRate -= 20;
+                state.speed += 0.01;
+            }
+        }
+
+        function updateLives() {
+            livesContainer.innerHTML = "";
+            for(let i=0; i<5; i++) {
+                let heart = document.createElement('i');
+                heart.className = `fa-solid fa-heart heart ${i < state.lives ? '' : 'lost'}`;
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        function loop(time) {
+            if(!state.active) return;
+            
+            // Clear Canvas (Transparent)
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            spawnWord(time);
+
+            // Update Words
+            for (let i = state.words.length - 1; i >= 0; i--) {
+                let w = state.words[i];
+                w.update();
+                w.draw();
+
+                if (w.y > canvas.height) {
+                    state.words.splice(i, 1);
+                    state.lives--;
+                    updateLives();
+                    if(state.lives <= 0) {
+                        state.active = false;
+                        finalScoreEl.innerText = state.score;
+                        endModal.classList.remove('hidden');
+                    }
+                }
+            }
+
+            // Update Particles
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                let p = state.particles[i];
+                p.update();
+                p.draw();
+                if(p.life <= 0) state.particles.splice(i, 1);
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        // --- INPUT ---
+        input.addEventListener('input', () => {
+            if(!state.active) return;
+            let val = input.value.toLowerCase();
+            let char = val.slice(-1);
+            
+            // Logic to match words
+            let activeWords = state.words.filter(w => w.matched > 0);
+            
+            if (activeWords.length > 0) {
+                // Prioritize word already being typed
+                let w = activeWords[0];
+                if(w.text[w.matched] === char) {
+                    w.matched++;
+                    if(w.matched === w.text.length) destroyWord(w);
+                }
+            } else {
+                // Find new word
+                let w = state.words.find(w => w.text.startsWith(char));
+                if(w) {
+                    w.matched++;
+                    if(w.matched === w.text.length) destroyWord(w);
+                }
+            }
+
+            // Keep input somewhat clear
+            if(input.value.length > 10) input.value = input.value.slice(-1); 
+        });
+
+        function destroyWord(w) {
+            state.score += 10;
+            scoreEl.innerText = state.score;
+            state.words = state.words.filter(word => word !== w);
+            // Explosion
+            for(let i=0; i<10; i++) state.particles.push(new Particle(w.x, w.y));
+            input.value = "";
+        }
+
+        function focusInput() { input.focus(); }
+    </script>
+</body>
+</html>

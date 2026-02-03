@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>404 | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* --- 404 CONTENT --- */
+        .error-container {
+            position: relative;
+            padding: 40px;
+        }
+
+        /* Glitch Text Effect */
+        .error-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8rem;
+            font-weight: 800;
+            color: var(--brand-dark);
+            line-height: 1;
+            position: relative;
+            display: inline-block;
+        }
+
+        .error-code::before, .error-code::after {
+            content: '404';
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--brand-bg);
+        }
+
+        .error-code::before {
+            color: #ef4444; /* Red glitch */
+            clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+
+        .error-code::after {
+            color: #447793; /* Blue glitch */
+            clip-path: polygon(0 67%, 100% 67%, 100% 100%, 0 100%);
+            animation: glitch-anim-2 2s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px, 2px); }
+            20% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -2px); }
+            40% { clip-path: inset(40% 0 50% 0); transform: translate(-2px, 2px); }
+            60% { clip-path: inset(80% 0 5% 0); transform: translate(2px, -2px); }
+            80% { clip-path: inset(10% 0 60% 0); transform: translate(-2px, 2px); }
+            100% { clip-path: inset(30% 0 30% 0); transform: translate(2px, -2px); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 60% 0); transform: translate(2px, -2px); }
+            20% { clip-path: inset(80% 0 5% 0); transform: translate(-2px, 2px); }
+            40% { clip-path: inset(30% 0 20% 0); transform: translate(2px, -2px); }
+            60% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 2px); }
+            80% { clip-path: inset(50% 0 30% 0); transform: translate(2px, -2px); }
+            100% { clip-path: inset(20% 0 70% 0); transform: translate(-2px, 2px); }
+        }
+
+        .error-title {
+            font-size: 2rem; font-weight: 800; margin: 20px 0 10px;
+            color: var(--text-main);
+        }
+
+        .error-msg {
+            color: var(--text-muted); font-size: 1.1rem; max-width: 400px; margin: 0 auto 40px;
+        }
+
+        /* Button */
+        .btn-home {
+            background: var(--brand-primary); color: white;
+            padding: 15px 35px; border-radius: 50px;
+            font-weight: 700; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px;
+            transition: 0.3s; box-shadow: 0 10px 20px rgba(68,119,147,0.2);
+        }
+        .btn-home:hover {
+            transform: translateY(-3px); box-shadow: 0 15px 30px rgba(68,119,147,0.3);
+            background: var(--brand-dark);
+        }
+
+        /* Keyboard Illustration (CSS Art) */
+        .broken-key {
+            width: 60px; height: 60px; background: #cbd5e1;
+            border-radius: 12px; margin: 0 auto 30px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--text-muted); font-weight: 800;
+            box-shadow: 0 8px 0 #94a3b8;
+            transform: rotate(15deg);
+            animation: floatKey 3s ease-in-out infinite;
+        }
+
+        @keyframes floatKey {
+            0%, 100% { transform: rotate(15deg) translateY(0); }
+            50% { transform: rotate(15deg) translateY(-10px); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="error-container">
+        <div class="broken-key">?</div>
+
+        <div class="error-code">404</div>
+        
+        <div class="error-title">Typo Detected</div>
+        <p class="error-msg">
+            Oops! It looks like your fingers slipped. This page doesn't exist in our dictionary.
+        </p>
+
+        <a href="index.html" class="btn-home">
+            <i class="fa-solid fa-house"></i> Back to Safety
+        </a>
+    </div>
+
+</body>
+</html>

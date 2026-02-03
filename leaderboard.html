@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Leaderboard | Typology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --brand-primary: #447793;
+            --brand-dark: #2c4f63;
+            --brand-bg: #DDE8ED;
+            
+            --white: #ffffff;
+            --surface: #f1f5f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --gold: #FFD700;
+            --silver: #C0C0C0;
+            --bronze: #CD7F32;
+            
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow-card: 0 15px 30px -5px rgba(68, 119, 147, 0.1);
+            --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--brand-bg);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- NAVBAR --- */
+        .global-navbar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px;
+            position: fixed; top: 0; left: 0; width: 100%;
+            z-index: 1000;
+        }
+        .nav-brand { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
+        .nav-item:hover, .nav-item.active { color: var(--brand-primary); }
+        .user-pill { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--brand-primary); font-size: 0.9rem; cursor: pointer; }
+        .avatar { width: 35px; height: 35px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+        .btn-auth { padding: 8px 20px; border-radius: 50px; border: 1px solid rgba(68,119,147,0.2); background: transparent; color: var(--brand-primary); font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+
+        /* --- HEADER --- */
+        .page-header {
+            padding-top: 120px; padding-bottom: 40px;
+            text-align: center;
+        }
+        .header-title { font-size: 2.5rem; font-weight: 800; color: var(--brand-dark); margin: 0 0 10px; }
+        
+        /* Filters */
+        .filter-pill-box {
+            background: var(--white); padding: 5px; border-radius: 50px;
+            display: inline-flex; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+        .filter-btn {
+            padding: 8px 24px; border-radius: 40px; border: none; background: transparent;
+            font-weight: 700; color: var(--text-muted); cursor: pointer; transition: 0.3s;
+            font-size: 0.9rem;
+        }
+        .filter-btn.active { background: var(--brand-primary); color: white; box-shadow: 0 4px 10px rgba(68, 119, 147, 0.3); }
+
+        /* --- PODIUM SECTION (Top 3) --- */
+        .podium-container {
+            display: flex; justify-content: center; align-items: flex-end; gap: 20px;
+            max-width: 800px; margin: 0 auto 50px; padding: 0 20px;
+        }
+
+        .podium-card {
+            background: var(--white); border-radius: 20px 20px 10px 10px;
+            padding: 20px; text-align: center; position: relative;
+            box-shadow: var(--shadow-card); flex: 1;
+            display: flex; flex-direction: column; align-items: center;
+            transition: 0.3s;
+        }
+        .podium-card:hover { transform: translateY(-5px); }
+
+        .rank-badge {
+            width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; color: white; position: absolute; top: -20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .rank-1 { background: var(--gold); height: 220px; z-index: 2; border: 2px solid #fff; }
+        .rank-2 { background: var(--silver); height: 180px; }
+        .rank-3 { background: var(--bronze); height: 160px; }
+
+        .rank-1 .rank-badge { background: var(--gold); }
+        .rank-2 .rank-badge { background: var(--silver); }
+        .rank-3 .rank-badge { background: var(--bronze); }
+
+        .p-avatar {
+            width: 60px; height: 60px; border-radius: 50%; background: #e2e8f0; margin-top: 15px; margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-muted);
+            border: 3px solid white; box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+            background-size: cover; background-position: center;
+        }
+        .p-name { font-weight: 800; color: var(--brand-dark); font-size: 1rem; margin-bottom: 5px; }
+        .p-score { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); }
+        .p-wpm { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; }
+
+        /* --- LIST SECTION --- */
+        .list-container {
+            max-width: 900px; margin: 0 auto 100px; padding: 0 20px;
+        }
+        .leader-row {
+            display: flex; align-items: center; padding: 15px 20px;
+            background: var(--white); margin-bottom: 10px; border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: 0.2s;
+        }
+        .leader-row:hover { transform: scale(1.01); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        .l-rank { width: 40px; font-weight: 700; color: var(--text-muted); }
+        .l-user { flex: 1; display: flex; align-items: center; gap: 15px; font-weight: 700; color: var(--brand-dark); }
+        .l-avatar { width: 35px; height: 35px; border-radius: 50%; background: #e2e8f0; display:flex; align-items:center; justify-content:center; font-size:0.8rem; }
+        .l-stat { width: 100px; text-align: right; }
+        .stat-val { font-weight: 800; color: var(--brand-primary); font-size: 1.1rem; }
+        .stat-lbl { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* --- STICKY USER RANK --- */
+        .sticky-rank {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: var(--brand-dark); color: white;
+            padding: 15px 0; z-index: 900;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            transform: translateY(100%); transition: 0.4s;
+        }
+        .sticky-rank.visible { transform: translateY(0); }
+        .sticky-inner {
+            max-width: 900px; margin: 0 auto; padding: 0 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        /* --- FOOTER --- */
+        footer { background: var(--text-main); color: white; padding: 40px; text-align: center; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .global-navbar { padding: 0 20px; }
+            .podium-container { align-items: flex-end; gap: 10px; }
+            .p-avatar { width: 40px; height: 40px; }
+            .p-name { font-size: 0.8rem; }
+            .p-score { font-size: 1.1rem; }
+            
+            /* Reorder for mobile (2-1-3) visual trick */
+            .rank-2 { order: 1; }
+            .rank-1 { order: 2; height: 240px; }
+            .rank-3 { order: 3; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="global-navbar">
+        <a href="index.html" class="nav-brand"><i class="fa-solid fa-layer-group"></i> Typology.</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Dashboard</a>
+            <a href="typing.html" class="nav-item">Workstation</a>
+            <a href="games.html" class="nav-item">Arcade</a>
+            <a href="leaderboard.html" class="nav-item active">Leaderboard</a>
+        </div>
+        <div id="auth-section">
+            <a href="login.html" class="btn-auth">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1 class="header-title">Global Rankings</h1>
+        <div class="filter-pill-box">
+            <button class="filter-btn active">This Week</button>
+            <button class="filter-btn">All Time</button>
+        </div>
+    </div>
+
+    <div class="podium-container">
+        <div class="podium-card rank-2">
+            <div class="rank-badge">2</div>
+            <div class="p-avatar">JD</div>
+            <div class="p-name">Jane_Doe</div>
+            <div class="p-score">142</div>
+            <div class="p-wpm">WPM</div>
+        </div>
+        
+        <div class="podium-card rank-1">
+            <div class="rank-badge"><i class="fa-solid fa-crown"></i></div>
+            <div class="p-avatar" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix')"></div>
+            <div class="p-name">Speed_King</div>
+            <div class="p-score">156</div>
+            <div class="p-wpm">WPM</div>
+        </div>
+
+        <div class="podium-card rank-3">
+            <div class="rank-badge">3</div>
+            <div class="p-avatar">mk</div>
+            <div class="p-name">Mike_T</div>
+            <div class="p-score">138</div>
+            <div class="p-wpm">WPM</div>
+        </div>
+    </div>
+
+    <div class="list-container">
+        <div class="leader-row">
+            <div class="l-rank">4</div>
+            <div class="l-user"><div class="l-avatar">S</div> Sarah_Codes</div>
+            <div class="l-stat"><div class="stat-val">135</div><div class="stat-lbl">WPM</div></div>
+            <div class="l-stat"><div class="stat-val">99%</div><div class="stat-lbl">ACC</div></div>
+        </div>
+        
+        <div class="leader-row">
+            <div class="l-rank">5</div>
+            <div class="l-user"><div class="l-avatar">K</div> Key_Master</div>
+            <div class="l-stat"><div class="stat-val">132</div><div class="stat-lbl">WPM</div></div>
+            <div class="l-stat"><div class="stat-val">98%</div><div class="stat-lbl">ACC</div></div>
+        </div>
+
+        <div class="leader-row">
+            <div class="l-rank">6</div>
+            <div class="l-user"><div class="l-avatar">R</div> React_Dev</div>
+            <div class="l-stat"><div class="stat-val">128</div><div class="stat-lbl">WPM</div></div>
+            <div class="l-stat"><div class="stat-val">96%</div><div class="stat-lbl">ACC</div></div>
+        </div>
+        
+        <div class="leader-row">
+            <div class="l-rank">7</div>
+            <div class="l-user"><div class="l-avatar">V</div> Vim_User</div>
+            <div class="l-stat"><div class="stat-val">125</div><div class="stat-lbl">WPM</div></div>
+            <div class="l-stat"><div class="stat-val">100%</div><div class="stat-lbl">ACC</div></div>
+        </div>
+    </div>
+
+    <div class="sticky-rank" id="sticky-rank">
+        <div class="sticky-inner">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <div class="l-rank" style="color:white;">42</div>
+                <div class="l-user" style="color:white;">
+                    <div class="l-avatar" id="my-avatar">You</div> 
+                    <span id="my-name">You</span>
+                </div>
+            </div>
+            <div class="l-stat" style="color:white; text-align:right;">
+                <div class="stat-val" style="color:#4db6ac;">65</div>
+                <div class="stat-lbl" style="color:rgba(255,255,255,0.6);">WPM</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p style="opacity:0.6; font-size:0.85rem;">&copy; 2026 Typology Inc. Stats.</p>
+    </footer>
+
+    <script>
+        window.onload = function() {
+            // Auth Logic
+            const authSection = document.getElementById('auth-section');
+            const savedUser = JSON.parse(localStorage.getItem('typology_user'));
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const stickyBar = document.getElementById('sticky-rank');
+
+            if (isLoggedIn && savedUser) {
+                // Update Navbar
+                let avatarContent = savedUser.photo 
+                    ? `<div class="avatar" style="background-image:url('${savedUser.photo}')"></div>` 
+                    : `<div class="avatar">${savedUser.name.charAt(0).toUpperCase()}</div>`;
+                
+                authSection.innerHTML = `
+                    <div class="user-pill" onclick="window.location.href='profile.html'">
+                        <span>${savedUser.name.split(' ')[0]}</span>
+                        ${avatarContent}
+                    </div>
+                `;
+
+                // Update Sticky Rank Bar
+                stickyBar.classList.add('visible');
+                document.getElementById('my-name').innerText = savedUser.name;
+                
+                const myAv = document.getElementById('my-avatar');
+                if(savedUser.photo) {
+                    myAv.style.backgroundImage = `url(${savedUser.photo})`;
+                    myAv.style.backgroundSize = 'cover';
+                    myAv.innerText = '';
+                } else {
+                    myAv.innerText = savedUser.name.charAt(0).toUpperCase();
+                }
+
+            } else {
+                authSection.innerHTML = `<a href="login.html" class="btn-auth">Sign In</a>`;
+                stickyBar.classList.remove('visible'); // Hide if not logged in
+            }
+        };
+
+        // Filter Button Logic
+        const btns = document.querySelectorAll('.filter-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                btns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // In real app, this would fetch new data
+            });
+        });
+    </script>
+</body>
+</html>
